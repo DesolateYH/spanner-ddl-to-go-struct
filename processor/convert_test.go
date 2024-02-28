@@ -142,3 +142,52 @@ func Test_removeUnlessStrFromEndDDL(t *testing.T) {
 		})
 	}
 }
+
+func Test_getTableName(t *testing.T) {
+	type args struct {
+		spannerField string
+	}
+	tests := []struct {
+		name    string
+		args    args
+		want    string
+		wantErr bool
+	}{
+		{
+			name: "1",
+			args: args{
+				spannerField: "asdjiodas create table xxx",
+			},
+			want:    "xxx",
+			wantErr: false,
+		},
+		{
+			name: "2",
+			args: args{
+				spannerField: "create table xxx",
+			},
+			want:    "xxx",
+			wantErr: false,
+		},
+		{
+			name: "3",
+			args: args{
+				spannerField: "create                        table          xxx                             ",
+			},
+			want:    "xxx",
+			wantErr: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := getTableName(tt.args.spannerField)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("getTableName() error = %v, wantErr %v", err, tt.wantErr)
+				return
+			}
+			if got != tt.want {
+				t.Errorf("getTableName() got = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
